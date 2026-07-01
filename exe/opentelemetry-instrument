@@ -1,0 +1,10 @@
+#!/usr/bin/env ruby
+reqname = "opentelemetry_instrument_auto"
+
+if ENV["RUBYOPT"].to_s.include?(reqname)
+  # already loaded; do nothing
+else
+  ENV["RUBYOPT"] = "#{ENV['RUBYOPT']} -r #{reqname}"
+  prog, *args = *ARGV
+  exec(prog, *args)
+end

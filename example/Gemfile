@@ -1,0 +1,6 @@
+source "https://rubygems.org"
+
+gem "rackup"
+gem "webrick"
+gem "ruby-opentelemetry-instrument", path: "../" #, require: 'opentelemetry_instrument_auto'
+gem "sinatra"
