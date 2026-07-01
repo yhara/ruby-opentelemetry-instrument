@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-require_relative "lib/ruby/opentelemetry/instrument/version"
-
 Gem::Specification.new do |spec|
   spec.name = "ruby-opentelemetry-instrument"
-  spec.version = Ruby::Opentelemetry::Instrument::VERSION
+  spec.version = "0.1.0"
   spec.authors = ["Yutaka Hara"]
   spec.email = ["yutaka.hara+github@gmail.com"]
 

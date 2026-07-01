@@ -1,6 +1,4 @@
-# - This file is intended to be loaded via RUBYOPT.
-#   Note that this file may be loaded more than once.
-# - TODO: split into appropreate files
+# This file is intended to be loaded via RUBYOPT.
 
 require 'opentelemetry-instrumentation-all'
 require 'opentelemetry/sdk'
@@ -14,28 +12,18 @@ module OpenTelemetry
       reg = OpenTelemetry::Instrumentation.registry
       PENDING_INSTS = reg.instance_variable_get(:@instrumentation) # TODO: proper way to get this
         .reject{|cls| cls.instance.installed? }
-      # TODO: thread safety
-      NESTING = [0]
       INSTALLING = [false]
 
       module HookRequire
         def require(*args, **kwargs, &block)
-          print "  "*NESTING[0]
-          p t: Thread.current.object_id, require: args[0], d: defined?(Rack::Response)
-          NESTING[0] += 1
           ret = super
-          NESTING[0] -= 1
-          print "  "*NESTING[0]
-          p t: Thread.current.object_id, end: args[0]
-
-          if NESTING[0] == 0
+          if caller.any?{|s| s.end_with?("in 'Kernel.require'")}
+            # this is a nested require call; do nothing
+          else
             PENDING_INSTS.reject! do |cls|
               inst = cls.instance
               if inst.present? && !INSTALLING[0]
                 INSTALLING[0] = true
-
-                print "  "*NESTING[0]
-                p t: Thread.current.object_id, found: inst.name, by: args[0], d: defined?(Rack::Response)
                 OpenTelemetry::Instrumentation.registry.install([inst.name])
                 INSTALLING[0] = false
                 true
@@ -44,13 +32,9 @@ module OpenTelemetry
               end
             end
           end
+
           ret
         end
-
-        #def require_relative(...)
-        #  super
-        #end
-        # TODO: hook require_relative too
       end
     end
   end
